@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cat & Dog Friendship Clicker</title>
+  <style>
+    :root {
+      --bg1: #fff1b8;
+      --bg2: #ffd2e4;
+      --panel: rgba(255,255,255,.92);
+      --text: #2f3140;
+      --pink: #ff7099;
+      --blue: #6f8cff;
+      --shadow: 0 16px 40px rgba(52,45,90,.17);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,.9), transparent 35%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      justify-content: center;
+    }
+
+    .game { width: min(1100px, 100%); }
+
+    h1 {
+      text-align: center;
+      margin: 6px 0 4px;
+      font-size: clamp(2rem, 5vw, 4rem);
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      text-align: center;
+      font-weight: 800;
+      opacity: .72;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat {
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 900;
+      opacity: .62;
+    }
+
+    .stat-value {
+      margin-top: 5px;
+      font-size: clamp(1rem, 2.7vw, 1.65rem);
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .progress-box {
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-weight: 900;
+      margin-bottom: 9px;
+    }
+
+    .progress-track {
+      height: 23px;
+      background: #e8e8f0;
+      border: 3px solid white;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--blue));
+      transition: width .18s ease;
+    }
+
+    .manual-note {
+      margin-top: 8px;
+      text-align: center;
+      font-size: .9rem;
+      font-weight: 800;
+      color: #a44468;
+    }
+
+    .arena {
+      min-height: 340px;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1fr .7fr 1fr;
+      gap: 18px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arena::after {
+      content: "";
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: -55%;
+      height: 72%;
+      border-radius: 50%;
+      background: rgba(71,180,100,.16);
+    }
+
+    .click-target {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .animal-emoji {
+      font-size: clamp(5rem, 14vw, 10rem);
+      filter: drop-shadow(0 10px 8px rgba(0,0,0,.12));
+      transition: transform .08s ease;
+    }
+
+    .middle-emoji {
+      font-size: clamp(4rem, 10vw, 7rem);
+      filter: drop-shadow(0 10px 8px rgba(0,0,0,.12));
+      transition: transform .08s ease;
+    }
+
+    .click-target:active .animal-emoji,
+    .click-target:active .middle-emoji {
+      transform: scale(.87);
+    }
+
+    .name {
+      margin-top: 4px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .hint {
+      margin-top: 4px;
+      font-size: .82rem;
+      font-weight: 800;
+      opacity: .62;
+      text-align: center;
+    }
+
+    .message {
+      min-height: 25px;
+      margin: 12px 0 0;
+      text-align: center;
+      color: #aa4267;
+      font-weight: 900;
+    }
+
+    .shop {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .shop-card {
+      padding: 15px;
+    }
+
+    .shop-card h3 { margin: 0 0 6px; }
+
+    .shop-card p {
+      min-height: 42px;
+      margin: 0 0 12px;
+      line-height: 1.35;
+      opacity: .74;
+      font-weight: 700;
+    }
+
+    button.buy,
+    button.control,
+    button.story-button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px;
+      color: white;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button.buy {
+      width: 100%;
+      background: linear-gradient(135deg, var(--pink), #ff9a69);
+      box-shadow: 0 8px 18px rgba(255,112,153,.22);
+    }
+
+    button.buy:disabled {
+      opacity: .43;
+      cursor: not-allowed;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button.control {
+      min-width: 130px;
+      background: #757b90;
+    }
+
+    button.story-button {
+      display: none;
+      width: 100%;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #31b678, #409bea);
+    }
+
+    button.story-button.show { display: block; }
+
+    .story {
+      display: none;
+      margin-top: 14px;
+      padding: 24px;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .story.show {
+      display: block;
+      animation: fade .45s ease;
+    }
+
+    .story h2 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 2rem;
+    }
+
+    .burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      color: #d23b72;
+      font-weight: 900;
+      animation: rise .72s ease-out forwards;
+    }
+
+    @keyframes rise {
+      from { opacity: 1; transform: translate(-50%, -10%) scale(1); }
+      to { opacity: 0; transform: translate(-50%, -170%) scale(1.35); }
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 780px) {
+      .stats,
+      .shop { grid-template-columns: 1fr 1fr; }
+
+      .arena { grid-template-columns: 1fr 1fr; }
+
+      .middle {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+
+      .dog { grid-column: 1; grid-row: 2; }
+      .cat { grid-column: 2; grid-row: 2; }
+    }
+
+    @media (max-width: 520px) {
+      .stats,
+      .shop { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1>🐶 Cat & Dog Friendship Clicker 🐱</h1>
+    <p class="subtitle">Only clicks you make yourself count toward each stage.</p>
+
+    <section class="stats">
+      <div class="card stat">
+        <div class="stat-label">Spendable Clicks</div>
+        <div class="stat-value" id="currency">0</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Manual Stage Clicks</div>
+        <div class="stat-value" id="manualStageClicks">0</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Clicks Per Tap</div>
+        <div class="stat-value" id="tapPower">1</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Automatic Per Second</div>
+        <div class="stat-value" id="autoPower">0</div>
+      </div>
+    </section>
+
+    <section class="card progress-box">
+      <div class="progress-header">
+        <span id="stageTitle">Stage 1: The Heart</span>
+        <span id="goalText">0 / 1 million</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="manual-note">
+        Automatic clicks earn currency only. They never fill this progress bar.
+      </div>
+    </section>
+
+    <section class="card arena">
+      <button class="click-target dog" id="dogButton">
+        <span class="animal-emoji">🐶</span>
+        <span class="name">Buddy the Dog</span>
+        <span class="hint">Manual click</span>
+      </button>
+
+      <button class="click-target middle" id="middleButton">
+        <span class="middle-emoji" id="middleEmoji">❤️</span>
+        <span class="name" id="middleName">Friendship Heart</span>
+        <span class="hint">Manual click</span>
+      </button>
+
+      <button class="click-target cat" id="catButton">
+        <span class="animal-emoji">🐱</span>
+        <span class="name">Whiskers the Cat</span>
+        <span class="hint">Manual click</span>
+      </button>
+    </section>
+
+    <div class="message" id="message">
+      Buddy is on the left, Whiskers is on the right, and a heart is between them.
+    </div>
+
+    <button class="story-button" id="storyButton">Read Their Friendship Story</button>
+
+    <section class="card story" id="story">
+      <h2>How Buddy and Whiskers Became Friends</h2>
+      <p>
+        Buddy first noticed Whiskers sitting quietly beside a garden fence. Buddy wanted to say hello,
+        but Whiskers was nervous because they had never met. Buddy placed a heart-shaped leaf between
+        them to show that he came in peace.
+      </p>
+      <p>
+        The next day, Buddy brought a ball. Whiskers did not know how to play fetch, so Buddy rolled it
+        gently across the grass. Soon they were passing it back and forth and having fun together.
+      </p>
+      <p>
+        After playing, they became hungry and shared some food. They learned that friendship means
+        caring about whether the other friend has enough.
+      </p>
+      <p>
+        Later, they found a leash and explored the neighborhood side by side. Buddy showed Whiskers
+        the park, and Whiskers showed Buddy the warmest sunny window in town.
+      </p>
+      <p>
+        During their adventures, they rested on five cozy beds. On every bed they shared stories,
+        trusted each other more, and became closer friends.
+      </p>
+      <p>
+        At the end of their journey, Buddy found a fish and gave it to Whiskers. Whiskers shared it
+        instead of keeping it. From that moment on, they knew they would always look after each other.
+      </p>
+      <p><strong>Buddy and Whiskers became best friends forever.</strong></p>
+    </section>
+
+    <section class="shop">
+      <div class="card shop-card">
+        <h3>💪 Stronger Manual Click</h3>
+        <p>Raises the amount earned and counted whenever you personally click.</p>
+        <button class="buy" id="tapUpgrade">Buy for 100 clicks</button>
+      </div>
+
+      <div class="card shop-card">
+        <h3>⏱️ Automatic Helper</h3>
+        <p>Earns spendable clicks every second, but does not advance stage goals.</p>
+        <button class="buy" id="autoUpgrade">Buy for 1,000 clicks</button>
+      </div>
+
+      <div class="card shop-card">
+        <h3>✨ Friendship Boost</h3>
+        <p>Doubles manual click power and automatic income.</p>
+        <button class="buy" id="boostUpgrade">Buy for 100,000 clicks</button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button class="control" id="saveButton">Save Game</button>
+      <button class="control" id="resetButton">Reset Game</button>
+    </div>
+  </main>
+
+  <script>
+    const stages = [
+      { title: "Stage 1: The Heart", emoji: "❤️", name: "Friendship Heart", goal: 1_000_000,
+        message: "Buddy is on the left, Whiskers is on the right, and a heart is between them." },
+      { title: "Stage 2: The Ball", emoji: "⚽", name: "Play Ball", goal: 10_000_000,
+        message: "The heart changed into a ball. They are learning to play together." },
+      { title: "Stage 3: The Food", emoji: "🍲", name: "Shared Food", goal: 100_000_000,
+        message: "The ball changed into food. Good friends share." },
+      { title: "Stage 4: The Leash", emoji: "🦮", name: "Adventure Leash", goal: 1_000_000_000,
+        message: "The food changed into a leash. It is time for an adventure." },
+      { title: "Stage 5: Bed Challenge 1 of 5", emoji: "🛏️", name: "Cozy Bed", goal: 10_000_000_000,
+        message: "The leash changed into a bed. Complete the bed challenge five times." },
+      { title: "Stage 6: Bed Challenge 2 of 5", emoji: "🛏️", name: "Cozy Bed", goal: 10_000_000_000,
+        message: "Second bed challenge. Their friendship is becoming stronger." },
+      { title: "Stage 7: Bed Challenge 3 of 5", emoji: "🛏️", name: "Cozy Bed", goal: 10_000_000_000,
+        message: "Third bed challenge. They now trust each other." },
+      { title: "Stage 8: Bed Challenge 4 of 5", emoji: "🛏️", name: "Cozy Bed", goal: 10_000_000_000,
+        message: "Fourth bed challenge. They are almost best friends." },
+      { title: "Stage 9: Bed Challenge 5 of 5", emoji: "🛏️", name: "Cozy Bed", goal: 10_000_000_000,
+        message: "Final bed challenge. One final object remains." },
+      { title: "Final Stage: The Fish", emoji: "🐟", name: "Friendship Fish", goal: 100_000_000_000,
+        message: "A fish appeared. Reach 100 billion manual clicks to unlock the story." }
+    ];
+
+    const state = {
+      currency: 0,
+      manualStageClicks: 0,
+      totalManualClicks: 0,
+      totalAutomaticClicks: 0,
+      stageIndex: 0,
+      tapPower: 1,
+      autoPower: 0,
+      tapLevel: 0,
+      autoLevel: 0,
+      boostLevel: 0,
+      finished: false
+    };
+
+    const currencyEl = document.getElementById("currency");
+    const manualStageClicksEl = document.getElementById("manualStageClicks");
+    const tapPowerEl = document.getElementById("tapPower");
+    const autoPowerEl = document.getElementById("autoPower");
+    const stageTitleEl = document.getElementById("stageTitle");
+    const goalTextEl = document.getElementById("goalText");
+    const progressFillEl = document.getElementById("progressFill");
+    const middleEmojiEl = document.getElementById("middleEmoji");
+    const middleNameEl = document.getElementById("middleName");
+    const messageEl = document.getElementById("message");
+    const storyButton = document.getElementById("storyButton");
+    const storyEl = document.getElementById("story");
+    const tapUpgradeButton = document.getElementById("tapUpgrade");
+    const autoUpgradeButton = document.getElementById("autoUpgrade");
+    const boostUpgradeButton = document.getElementById("boostUpgrade");
+
+    function formatNumber(number) {
+      const abs = Math.abs(number);
+      const units = [
+        { value: 1e12, label: " trillion" },
+        { value: 1e9, label: " billion" },
+        { value: 1e6, label: " million" },
+        { value: 1e3, label: " thousand" }
+      ];
+
+      if (abs < 1000) return Math.floor(number).toLocaleString();
+
+      for (const unit of units) {
+        if (abs >= unit.value) {
+          const value = number / unit.value;
+          const decimals = Math.abs(value) >= 100 ? 0 : Math.abs(value) >= 10 ? 1 : 2;
+          return value.toFixed(decimals).replace(/\.0+$|(\.\d*[1-9])0+$/, "$1") + unit.label;
+        }
+      }
+
+      return Math.floor(number).toLocaleString();
+    }
+
+    function tapCost() {
+      return Math.floor(100 * Math.pow(3, state.tapLevel));
+    }
+
+    function autoCost() {
+      return Math.floor(1000 * Math.pow(4, state.autoLevel));
+    }
+
+    function boostCost() {
+      return Math.floor(100000 * Math.pow(8, state.boostLevel));
+    }
+
+    function manualClick(event) {
+      if (state.finished) return;
+
+      state.currency += state.tapPower;
+      state.manualStageClicks += state.tapPower;
+      state.totalManualClicks += state.tapPower;
+
+      showBurst(event.clientX, event.clientY, state.tapPower);
+      checkStageCompletion();
+      render();
+    }
+
+    function addAutomaticClicks() {
+      if (state.autoPower <= 0 || state.finished) return;
+
+      state.currency += state.autoPower;
+      state.totalAutomaticClicks += state.autoPower;
+
+      // Important: automatic clicks intentionally do NOT change manualStageClicks.
+      render();
+    }
+
+    function checkStageCompletion() {
+      while (!state.finished &&
+             state.manualStageClicks >= stages[state.stageIndex].goal) {
+        state.manualStageClicks -= stages[state.stageIndex].goal;
+        state.stageIndex++;
+
+        if (state.stageIndex >= stages.length) {
+          state.stageIndex = stages.length - 1;
+          state.manualStageClicks = stages[state.stageIndex].goal;
+          state.finished = true;
+          messageEl.textContent =
+            "Every manual-click challenge is complete. The friendship story is unlocked!";
+          saveGame();
+          return;
+        }
+
+        messageEl.textContent =
+          "Stage complete! " + stages[state.stageIndex].message;
+        saveGame();
+      }
+    }
+
+    function showBurst(x, y, amount) {
+      const burst = document.createElement("div");
+      burst.className = "burst";
+      burst.textContent = "+" + formatNumber(amount);
+      burst.style.left = x + "px";
+      burst.style.top = y + "px";
+      document.body.appendChild(burst);
+      setTimeout(() => burst.remove(), 730);
+    }
+
+    function render() {
+      const stage = stages[state.stageIndex];
+      const percentage = state.finished
+        ? 100
+        : Math.min(100, state.manualStageClicks / stage.goal * 100);
+
+      currencyEl.textContent = formatNumber(state.currency);
+      manualStageClicksEl.textContent = formatNumber(state.manualStageClicks);
+      tapPowerEl.textContent = formatNumber(state.tapPower);
+      autoPowerEl.textContent = formatNumber(state.autoPower);
+
+      stageTitleEl.textContent = state.finished
+        ? "All Manual-Click Stages Complete!"
+        : stage.title;
+
+      goalTextEl.textContent =
+        formatNumber(state.manualStageClicks) + " / " + formatNumber(stage.goal);
+
+      progressFillEl.style.width = percentage + "%";
+      middleEmojiEl.textContent = stage.emoji;
+      middleNameEl.textContent = stage.name;
+
+      if (!state.finished) messageEl.textContent = stage.message;
+
+      tapUpgradeButton.textContent =
+        "Buy for " + formatNumber(tapCost()) + " clicks";
+      autoUpgradeButton.textContent =
+        "Buy for " + formatNumber(autoCost()) + " clicks";
+      boostUpgradeButton.textContent =
+        "Buy for " + formatNumber(boostCost()) + " clicks";
+
+      tapUpgradeButton.disabled = state.currency < tapCost();
+      autoUpgradeButton.disabled = state.currency < autoCost();
+      boostUpgradeButton.disabled = state.currency < boostCost();
+
+      storyButton.classList.toggle("show", state.finished);
+    }
+
+    function buyTapUpgrade() {
+      const cost = tapCost();
+      if (state.currency < cost) return;
+
+      state.currency -= cost;
+      state.tapLevel++;
+      state.tapPower += Math.max(1, Math.floor(state.tapPower * .75));
+      saveGame();
+      render();
+    }
+
+    function buyAutoUpgrade() {
+      const cost = autoCost();
+      if (state.currency < cost) return;
+
+      state.currency -= cost;
+      state.autoLevel++;
+      state.autoPower += Math.max(1, Math.floor((state.autoPower + 1) * 1.25));
+      saveGame();
+      render();
+    }
+
+    function buyBoostUpgrade() {
+      const cost = boostCost();
+      if (state.currency < cost) return;
+
+      state.currency -= cost;
+      state.boostLevel++;
+      state.tapPower *= 2;
+      state.autoPower = Math.max(1, state.autoPower * 2);
+      saveGame();
+      render();
+    }
+
+    function saveGame() {
+      localStorage.setItem("catDogManualOnlyProgressSave", JSON.stringify(state));
+    }
+
+    function loadGame() {
+      const saved = localStorage.getItem("catDogManualOnlyProgressSave");
+      if (!saved) return;
+
+      try {
+        Object.assign(state, JSON.parse(saved));
+
+        if (state.stageIndex >= stages.length) {
+          state.stageIndex = stages.length - 1;
+          state.finished = true;
+        }
+      } catch (error) {
+        console.error("Save could not be loaded:", error);
+      }
+    }
+
+    function resetGame() {
+      if (!confirm("Reset all progress and start over?")) return;
+      localStorage.removeItem("catDogManualOnlyProgressSave");
+      location.reload();
+    }
+
+    document.getElementById("dogButton").addEventListener("click", manualClick);
+    document.getElementById("catButton").addEventListener("click", manualClick);
+    document.getElementById("middleButton").addEventListener("click", manualClick);
+
+    tapUpgradeButton.addEventListener("click", buyTapUpgrade);
+    autoUpgradeButton.addEventListener("click", buyAutoUpgrade);
+    boostUpgradeButton.addEventListener("click", buyBoostUpgrade);
+
+    document.getElementById("saveButton").addEventListener("click", () => {
+      saveGame();
+      messageEl.textContent = "Game saved!";
+      setTimeout(render, 1000);
+    });
+
+    document.getElementById("resetButton").addEventListener("click", resetGame);
+
+    storyButton.addEventListener("click", () => {
+      storyEl.classList.toggle("show");
+      storyButton.textContent = storyEl.classList.contains("show")
+        ? "Hide Their Friendship Story"
+        : "Read Their Friendship Story";
+      if (storyEl.classList.contains("show")) {
+        storyEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    setInterval(addAutomaticClicks, 1000);
+    setInterval(saveGame, 5000);
+
+    loadGame();
+    render();
+  </script>
+</body>
+</html>
